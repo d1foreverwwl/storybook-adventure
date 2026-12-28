@@ -3,6 +3,18 @@
 (function () {
   if (window.KidWebVoice) return;
 
+  // Tell iPadOS 17+ Safari to play Web Audio loudly even if the Silent bell is toggled!
+  function setAudioSession(mode) {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== mode) {
+        navigator.audioSession.type = mode;
+      }
+    } catch (_) {}
+  }
+  setAudioSession("playback");
+  window.addEventListener("pointerdown", () => { if (state === "idle") setAudioSession("playback"); }, { capture: true, passive: true });
+  window.addEventListener("touchend", () => { if (state === "idle") setAudioSession("playback"); }, { capture: true, passive: true });
+
   const TARGET_RATE = 16000;
   const SPEECH_THRESHOLD_DB = -36.0;
   const SILENCE_STOP_SEC = 1.15;
@@ -40,6 +52,7 @@
     sourceNode = null;
     silentGain = null;
     mediaStream = null;
+    setAudioSession("playback");
   }
 
   function mergeAndResampleToWav(floatChunks, srcRate) {
@@ -211,6 +224,7 @@
       }
 
       // Create/resume AudioContext synchronously inside the tap user gesture (required on iOS Safari!)
+      setAudioSession("play-and-record");
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx) {
         audioCtx = new AudioCtx();
