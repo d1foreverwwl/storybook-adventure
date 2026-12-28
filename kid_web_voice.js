@@ -15,6 +15,21 @@
   window.addEventListener("pointerdown", () => { if (state === "idle") setAudioSession("playback"); }, { capture: true, passive: true });
   window.addEventListener("touchend", () => { if (state === "idle") setAudioSession("playback"); }, { capture: true, passive: true });
 
+  // Auto-activate fresh PWA updates on iPad Home Screen without manual double-restarts!
+  if ("serviceWorker" in navigator) {
+    let reloadedForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloadedForUpdate) return;
+      reloadedForUpdate = true;
+      window.location.reload();
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.update().catch(() => {}));
+      }).catch(() => {});
+    });
+  }
+
   const TARGET_RATE = 16000;
   const SPEECH_THRESHOLD_DB = -36.0;
   const SILENCE_STOP_SEC = 1.15;
