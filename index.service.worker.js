@@ -1,5 +1,5 @@
 // Network-First Auto-Updating PWA Service Worker for Storybook Learning Adventure
-const CACHE_VERSION = 'v1798853224';
+const CACHE_VERSION = 'v1798857840';
 const CACHE_PREFIX = 'storybook-pwa-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const OFFLINE_URL = 'index.offline.html';
